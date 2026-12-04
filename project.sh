@@ -17,16 +17,16 @@ PROJECT_GID=$(id -g)
 clean() {
 
     docker compose down -v --rmi all --remove-orphans
+    # every file of the top folder but these, by their exact names
     find . -mindepth 1 -maxdepth 1 -type f \
-    | sed "
-        /.git/d;
-        /.gitignore/d;
-        /LICENSE/d;
-        /README.md/d;
-        /cookies.txt/d;
-        /command.sh/d;
-        /project.sh/d" \
-    | xargs -I {} rm -rf {}
+        ! -name .gitignore \
+        ! -name CONTRIBUTING.md \
+        ! -name LICENSE \
+        ! -name README.md \
+        ! -name cookies.txt \
+        ! -name command.sh \
+        ! -name project.sh \
+        -delete
     rm -rf .cache .local
     find . -mindepth 1 -type d -empty ! -path ./.git ! -path './.git/*' -delete
 
@@ -105,4 +105,12 @@ docker compose run --rm yt-dlp pip3 install --break-system-packages --user -U yt
 	
 }
 
-"$1"
+case "$1" in
+    start|update|clean)
+        "$1"
+        ;;
+    *)
+        echo "Usage: ./project.sh {start|update|clean}"
+        exit 1
+        ;;
+esac
