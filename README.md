@@ -110,17 +110,28 @@ the cached and installed packages:
 ## Tests
 
 ```sh
-bash tests/test_project.sh
-shellcheck project.sh tests/*.sh
+bash tests/run.sh                  # every test, in seconds, without Docker
+bash tests/run.sh tests/unit       # one folder of them
+.github/coverage.sh project.sh     # the same under kcov: how much of project.sh they run
+.github/test_per_fix.sh            # every fix since 4 December 2026 has a test
 ```
 
-`tests/test_project.sh` checks that `./project.sh start` writes a
-`Dockerfile` and a `docker-compose.yml` that runs as your user, then installs
-yt-dlp in the container. It runs on a copy of `project.sh` in a temporary
-folder, with `docker` replaced by a stand-in that records its calls, so
-nothing is built, pulled or downloaded. The
-[lint](.github/workflows/lint.yml) workflow runs ShellCheck on every push and
-pull request.
+Each test is a script of its own, `tests/**/test_*.sh`, named after what it
+checks and filed by what it tests, in `tests/unit/project/`: the usage, which
+runs no command but its own; the check for the compose plugin; the
+`Dockerfile` and `docker-compose.yml` that `start` writes, or keeps, with the
+user line on GNU/Linux only; the installation and the update of yt-dlp; and
+what `clean` removes and keeps, by exact names. `tests/unit/github/` tests
+the check of a test per fix.
+
+They run `project.sh` in a temporary folder, with `docker` replaced by a
+stand-in (`tests/helpers/`) that records its calls, so nothing is built,
+pulled or downloaded. CI runs the tests,
+[ShellCheck](https://www.shellcheck.net/) on every script and test, the
+coverage with [kcov](https://github.com/SimonKagstrom/kcov), in its job
+summary, and the check of a test per fix on every push and pull request, see
+[.github/workflows/ci.yml](.github/workflows/ci.yml). `gh act` runs the same
+jobs on localhost in `aljazmc/actions-debian` (see `.actrc`).
 
 ## License
 
