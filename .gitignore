@@ -5,7 +5,9 @@
 !README.md
 !project.sh
 !tests/
-!tests/*.sh
+!tests/**/
+!tests/**/*.sh
 !.github/
+!.github/*.sh
 !.github/workflows/
 !.github/workflows/*.yml
