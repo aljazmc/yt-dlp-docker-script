@@ -107,6 +107,18 @@ the cached and installed packages:
 > also deletes any other files in the top level of the project folder**. Move
 > your downloads somewhere else before running it.
 
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `Compose plugin is not installed. Exiting...` | Install the [Compose plugin](https://docs.docker.com/compose/install/linux/); `docker compose version` must work. |
+| `permission denied` on `/var/run/docker.sock` | Add yourself to the `docker` group (`sudo usermod -aG docker "$USER"`), then log in again. |
+| `ERROR: [youtube] ...: Sign in to confirm you're not a bot` | Export your browser's cookies of the site into `cookies.txt` and add `--cookies cookies.txt`; `./project.sh clean` keeps that file. |
+| `HTTP Error 403: Forbidden` or `Unable to extract`, after it worked before | The site changed: `./project.sh update`. |
+| `python3: can't open file '.local/bin/yt-dlp'` | yt-dlp is not installed yet: run `./project.sh start` first. |
+| Downloads belong to root | `docker-compose.yml` was made on another system without the `user:` line: delete it and run `./project.sh start` again. |
+| A change to `Dockerfile` or `docker-compose.yml` is not used | They are made only once: delete them, or run `./project.sh clean`, then `./project.sh start`. |
+
 ## Tests
 
 ```sh
