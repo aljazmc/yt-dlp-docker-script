@@ -1,6 +1,5 @@
 # yt-dlp-docker-script
 
-[![CI](https://github.com/aljazmc/yt-dlp-docker-script/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/yt-dlp-docker-script/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![yt-dlp](https://img.shields.io/badge/yt--dlp-latest-ff0000?logo=youtube&logoColor=white)](https://github.com/yt-dlp/yt-dlp)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
@@ -118,32 +117,6 @@ the cached and installed packages:
 | `python3: can't open file '.local/bin/yt-dlp'` | yt-dlp is not installed yet: run `./project.sh start` first. |
 | Downloads belong to root | `docker-compose.yml` was made on another system without the `user:` line: delete it and run `./project.sh start` again. |
 | A change to `Dockerfile` or `docker-compose.yml` is not used | They are made only once: delete them, or run `./project.sh clean`, then `./project.sh start`. |
-
-## Tests
-
-```sh
-bash tests/run.sh                  # every test, in seconds, without Docker
-bash tests/run.sh tests/unit       # one folder of them
-.github/coverage.sh project.sh     # the same under kcov: how much of project.sh they run
-.github/test_per_fix.sh            # every fix since 4 December 2026 has a test
-```
-
-Each test is a script of its own, `tests/**/test_*.sh`, named after what it
-checks and filed by what it tests, in `tests/unit/project/`: the usage, which
-runs no command but its own; the check for the compose plugin; the
-`Dockerfile` and `docker-compose.yml` that `start` writes, or keeps, with the
-user line on GNU/Linux only; the installation and the update of yt-dlp; and
-what `clean` removes and keeps, by exact names. `tests/unit/github/` tests
-the check of a test per fix.
-
-They run `project.sh` in a temporary folder, with `docker` replaced by a
-stand-in (`tests/helpers/`) that records its calls, so nothing is built,
-pulled or downloaded. CI runs the tests,
-[ShellCheck](https://www.shellcheck.net/) on every script and test, the
-coverage with [kcov](https://github.com/SimonKagstrom/kcov), in its job
-summary, and the check of a test per fix on every push and pull request, see
-[.github/workflows/ci.yml](.github/workflows/ci.yml). `gh act` runs the same
-jobs on localhost in `aljazmc/actions-debian` (see `.actrc`).
 
 ## License
 

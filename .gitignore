@@ -4,11 +4,3 @@
 !LICENSE
 !README.md
 !project.sh
-!tests/
-!tests/**/
-!tests/**/*.sh
-!.github/
-!.github/*.sh
-!.github/workflows/
-!.github/workflows/*.yml
-!.github/dependabot.yml
