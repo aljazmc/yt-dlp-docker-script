@@ -1,81 +1,64 @@
 # yt-dlp-docker-script
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![yt-dlp](https://img.shields.io/badge/yt--dlp-latest-ff0000?logo=youtube&logoColor=white)](https://github.com/yt-dlp/yt-dlp)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-included-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
-[![Bash](https://img.shields.io/badge/Bash-project.sh-4eaa25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
-[![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
 
-The easiest way to run [yt-dlp](https://github.com/yt-dlp/yt-dlp) in Docker.
-A single `project.sh` script generates a `Dockerfile` and
-`docker-compose.yml`, builds a Debian image with `python3` and `ffmpeg`, and
-installs yt-dlp into the project folder. The container runs as your own user
-(same UID/GID), so downloaded files are owned by you.
-
-## Features
-
-- **Nothing on the host but Docker.** Python, FFmpeg and yt-dlp live in the
-  image and the project folder.
-- **Your files.** The container runs with your user and group id, so every
-  download belongs to you.
-- **Always current.** `./project.sh update` upgrades yt-dlp, which keeps up
-  with the sites that change most often.
-- **Audio extraction included.** FFmpeg is in the image, for MP3 and other
-  audio formats.
+**[yt-dlp](https://github.com/yt-dlp/yt-dlp) in Docker, set up by one script.**
+Python, FFmpeg and yt-dlp stay off your system, the downloads land in the project
+folder, and they belong to you, not to root.
 
 ## Quick start
 
 ```sh
-git clone https://github.com/aljazmc/yt-dlp-docker-script
+git clone https://github.com/aljazmc/yt-dlp-docker-script.git
 cd yt-dlp-docker-script
 ./project.sh start
 docker compose run --rm yt-dlp python3 .local/bin/yt-dlp "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-`./project.sh start` will:
-
-1. create the `.local` and `.cache` directories,
-2. generate `Dockerfile` and `docker-compose.yml` (only if they don't
-   already exist),
-3. build the image and install yt-dlp with pip into `.local`,
-4. print the installed yt-dlp version to confirm it works.
+`start` builds the image, installs yt-dlp and prints its version. You need it
+only once.
 
 ## Requirements
 
-| Requirement | Notes |
-| --- | --- |
-| Linux with bash | |
-| Docker | with the [Compose plugin](https://docs.docker.com/compose/install/linux/) (`docker compose`), installed and running |
+- GNU/Linux with bash
+- [Docker](https://docs.docker.com/engine/install/) with the
+  [Compose plugin](https://docs.docker.com/compose/install/linux/), running and
+  usable without `sudo`
 
 ## Usage
 
-Run yt-dlp through Docker Compose from the project folder:
+| Command | What it does |
+| --- | --- |
+| `./project.sh start` | builds the image and installs yt-dlp |
+| `./project.sh update` | updates yt-dlp; do it often, as sites change often |
+| `./project.sh clean` | removes the container, the image, yt-dlp and the files in this folder |
+
+> [!CAUTION]
+> `clean` also deletes **your downloads in the project folder**. Only those in
+> subfolders, `cookies.txt` and `command.sh` stay. Move what you want to keep
+> first.
+
+### Downloading
+
+Everything after `yt-dlp` is up to you, see
+[its options](https://github.com/yt-dlp/yt-dlp#usage-and-options):
 
 ```sh
 docker compose run --rm yt-dlp python3 .local/bin/yt-dlp [OPTIONS] URL
 ```
 
-The project folder is mounted as the container's working directory, so
-**downloads are saved into the project folder** on your host.
-
-### Examples
-
-Download a single video:
+Only the sound, as MP3:
 
 ```sh
-docker compose run --rm yt-dlp python3 .local/bin/yt-dlp "https://www.youtube.com/watch?v=VIDEO_ID"
+docker compose run --rm yt-dlp python3 .local/bin/yt-dlp \
+    -x --audio-format mp3 "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-Extract audio only as MP3 (FFmpeg is included in the image):
-
-```sh
-docker compose run --rm yt-dlp python3 .local/bin/yt-dlp -x --audio-format mp3 "https://www.youtube.com/watch?v=VIDEO_ID"
-```
-
-Download all playlists of a YouTube channel, keeping each playlist in its own
-directory and pausing between requests to avoid rate limiting:
+All playlists of a channel, each in a folder of its own, with pauses so the site
+doesn't block you:
 
 ```sh
 docker compose run --rm yt-dlp python3 .local/bin/yt-dlp \
@@ -84,44 +67,29 @@ docker compose run --rm yt-dlp python3 .local/bin/yt-dlp \
     "https://www.youtube.com/user/TheLinuxFoundation/playlists"
 ```
 
-## Updating yt-dlp
+Keep a long command in `command.sh`, which `clean` leaves alone.
 
-Sites change often, so keep yt-dlp up to date:
+## How it works
 
-```sh
-./project.sh update
-```
-
-## Cleanup
-
-Remove the Docker containers, images and volumes, the generated files and
-the cached and installed packages:
-
-```sh
-./project.sh clean
-```
-
-> [!CAUTION]
-> This keeps `cookies.txt`, `command.sh` and the repository files, but **it
-> also deletes any other files in the top level of the project folder**. Move
-> your downloads somewhere else before running it.
+`start` writes a `Dockerfile` (Debian with Python and FFmpeg) and a
+`docker-compose.yml`, unless they exist, and installs yt-dlp with pip into
+`.local`. The project folder is the home of the container, which runs with your
+user and group id.
 
 ## Troubleshooting
 
 | What you see | What to do |
 | --- | --- |
 | `Compose plugin is not installed. Exiting...` | Install the [Compose plugin](https://docs.docker.com/compose/install/linux/); `docker compose version` must work. |
-| `permission denied` on `/var/run/docker.sock` | Add yourself to the `docker` group (`sudo usermod -aG docker "$USER"`), then log in again. |
-| `ERROR: [youtube] ...: Sign in to confirm you're not a bot` | Export your browser's cookies of the site into `cookies.txt` and add `--cookies cookies.txt`; `./project.sh clean` keeps that file. |
-| `HTTP Error 403: Forbidden` or `Unable to extract`, after it worked before | The site changed: `./project.sh update`. |
-| `python3: can't open file '.local/bin/yt-dlp'` | yt-dlp is not installed yet: run `./project.sh start` first. |
-| Downloads belong to root | `docker-compose.yml` was made on another system without the `user:` line: delete it and run `./project.sh start` again. |
-| A change to `Dockerfile` or `docker-compose.yml` is not used | They are made only once: delete them, or run `./project.sh clean`, then `./project.sh start`. |
+| `permission denied` on `/var/run/docker.sock` | Add yourself to the `docker` group with `sudo usermod -aG docker "$USER"`, then log in again. |
+| `can't open file` … `.local/bin/yt-dlp` | Run `./project.sh start` first. |
+| `HTTP Error 403: Forbidden` or `Unable to extract` | The site has changed. Run `./project.sh update`. |
+| `Sign in to confirm you're not a bot` | Export your browser's cookies of the site to `cookies.txt` and add `--cookies cookies.txt`. Never share that file: it holds your session. |
+| A change in `project.sh` has no effect | The `Dockerfile` and `docker-compose.yml` are written only once. Delete them, run `./project.sh start` and then `docker compose build`. |
 
 ## License
 
-The script is licensed under the [MIT License](LICENSE). yt-dlp is released
-into the public domain under the
-[Unlicense](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE), and FFmpeg
-under the GNU LGPL or GPL, depending on how it was built. What you download
-is subject to the terms of the site it comes from.
+The script is under the [MIT License](LICENSE).
+[yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE) (Unlicense) and
+[FFmpeg](https://ffmpeg.org/legal.html) (GNU LGPL or GPL) are not part of this
+repository. What you download is subject to the terms of its site.
