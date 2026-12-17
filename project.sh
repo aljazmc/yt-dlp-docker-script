@@ -39,7 +39,7 @@ mkdir -p .local .cache/pip .cache/yt-dlp/youtube-nsig
 if [[ ! -f Dockerfile ]]; then
     touch Dockerfile
     cat <<EOF> Dockerfile
-FROM debian:13.7
+FROM debian:13.8
 
 ENV LANG C.UTF-8
 

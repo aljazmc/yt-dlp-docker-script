@@ -59,7 +59,7 @@ every change, whoever makes it:
   never committed.
 - **Files belong to the user.** Nothing in the project folder may end up owned
   by root.
-- **Pin the version of the base image**, such as `debian:13.7`. yt-dlp is the
+- **Pin the version of the base image**, such as `debian:13.8`. yt-dlp is the
   exception: it has to be the latest.
 - **`clean` keeps the files of this repository**, by their exact names. A new
   one needs a line in `clean()` and one in `.gitignore`.
