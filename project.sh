@@ -16,19 +16,17 @@ PROJECT_GID=$(id -g)
 
 clean() {
 
-    docker compose down -v --rmi all --remove-orphans
-    # every file of the top folder but these, by their exact names
-    find . -mindepth 1 -maxdepth 1 -type f \
-        ! -name .gitignore \
-        ! -name CONTRIBUTING.md \
-        ! -name LICENSE \
-        ! -name README.md \
-        ! -name cookies.txt \
-        ! -name command.sh \
-        ! -name project.sh \
-        -delete
-    rm -rf .cache .local
-    find . -mindepth 1 -type d -empty ! -path ./.git ! -path './.git/*' -delete
+    ## always in the project, wherever the script is run from: it removes the
+    ## files of its folder
+    cd "$(dirname "$(realpath "$0")")" || exit 1
+
+    if [[ -f docker-compose.yml ]]; then
+        docker compose --progress quiet down -v --rmi all --remove-orphans
+    fi
+    # only what start writes and the caches: yt-dlp, pip's and yt-dlp's
+    # caches, the Dockerfile and docker-compose.yml; the downloads,
+    # cookies.txt and command.sh stay
+    rm -rf .cache .local Dockerfile docker-compose.yml
 
 }
 

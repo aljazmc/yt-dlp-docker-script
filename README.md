@@ -34,12 +34,7 @@ only once.
 | --- | --- |
 | `./project.sh start` | builds the image and installs yt-dlp |
 | `./project.sh update` | updates yt-dlp; do it often, as sites change often |
-| `./project.sh clean` | removes the container, the image, yt-dlp and the files in this folder |
-
-> [!CAUTION]
-> `clean` also deletes **your downloads in the project folder**. Only those in
-> subfolders, `cookies.txt` and `command.sh` stay. Move what you want to keep
-> first.
+| `./project.sh clean` | removes the container, the image, yt-dlp, its caches, the `Dockerfile` and `docker-compose.yml`; your downloads, `cookies.txt` and `command.sh` stay |
 
 ### Downloading
 
@@ -67,7 +62,8 @@ docker compose run --rm yt-dlp python3 .local/bin/yt-dlp \
     "https://www.youtube.com/user/TheLinuxFoundation/playlists"
 ```
 
-Keep a long command in `command.sh`, which `clean` leaves alone.
+Keep a long command in `command.sh`, which `clean` leaves alone, as it does
+your downloads.
 
 ## How it works
 
